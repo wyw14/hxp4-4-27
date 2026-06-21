@@ -22,7 +22,6 @@ uniform float u_vhsTint;
 uniform vec3 u_signalColor;
 uniform float u_rainIntensity;
 uniform float u_trackingOffset;
-uniform float u_jitterAmount;
 
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -56,11 +55,15 @@ void main() {
     
     float trackingAbs = abs(u_trackingOffset);
     
+    float jitter = trackingAbs > 0.15
+        ? trackingAbs * (0.5 + sin(u_time * 10.0) * 0.3)
+        : 0.0;
+    
     float jitterX = 0.0;
     float jitterY = 0.0;
-    if (u_jitterAmount > 0.0) {
-        jitterX = (hash(vec2(u_time * 60.0, floor(uv.y * 240.0))) - 0.5) * 2.0 * u_jitterAmount;
-        jitterY = (hash(vec2(floor(uv.x * 320.0), u_time * 45.0)) - 0.5) * 2.0 * u_jitterAmount;
+    if (jitter > 0.0) {
+        jitterX = (hash(vec2(u_time * 60.0, floor(uv.y * 240.0))) - 0.5) * 2.0 * jitter;
+        jitterY = (hash(vec2(floor(uv.x * 320.0), u_time * 45.0)) - 0.5) * 2.0 * jitter;
     }
     
     distortedUV.y += u_trackingOffset * 0.03;

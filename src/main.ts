@@ -37,7 +37,6 @@ class Game {
   private trackingValue: number = 0;
   private smoothedTrackingValue: number = 0;
   private isDraggingTracking: boolean = false;
-  private vhsTimecodeElapsed: number = 0;
   private vhsStartTime: number = 0;
 
   private elements: {
@@ -218,7 +217,7 @@ class Game {
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
   }
 
-  private updateVhsTracking(deltaTime: number): void {
+  private updateVhsTracking(): void {
     const isVhsSignal = this.currentMatch.signal?.id === 'signal_04';
     const shouldActivate = isVhsSignal && this.smoothedStrength > 0.6;
 
@@ -234,8 +233,8 @@ class Game {
     }
 
     if (this.vhsTrackingActive) {
-      this.vhsTimecodeElapsed = (performance.now() - this.vhsStartTime) / 1000;
-      this.elements.vhsTimecode.textContent = this.formatTimecode(this.vhsTimecodeElapsed);
+      const elapsed = (performance.now() - this.vhsStartTime) / 1000;
+      this.elements.vhsTimecode.textContent = this.formatTimecode(elapsed);
 
       this.smoothedTrackingValue = lerp(this.smoothedTrackingValue, this.trackingValue, 0.15);
     } else {
@@ -303,24 +302,13 @@ class Game {
     }
   }
 
-  private lastFrameTime: number = performance.now();
-
   private animate(): void {
-    const now = performance.now();
-    const deltaTime = (now - this.lastFrameTime) / 1000;
-    this.lastFrameTime = now;
-
     if (this.weatherSystem) {
       const weatherResult = this.weatherSystem.update();
       this.weatherOffset = weatherResult.offset;
       this.updateSignalMatch();
       this.updateSmoothing();
-      this.updateVhsTracking(deltaTime);
-
-      const trackingAbs = Math.abs(this.smoothedTrackingValue);
-      const jitterAmount = trackingAbs > 0.15
-        ? trackingAbs * (0.5 + Math.sin(now * 0.01) * 0.3)
-        : 0;
+      this.updateVhsTracking();
 
       if (this.renderer) {
         this.renderer.render({
@@ -331,8 +319,7 @@ class Game {
           signalColor: this.smoothedSignalColor,
           rainIntensity: weatherResult.rainIntensity,
           flash: weatherResult.flash,
-          trackingOffset: this.smoothedTrackingValue,
-          jitterAmount: jitterAmount
+          trackingOffset: this.smoothedTrackingValue
         });
       }
 
@@ -342,7 +329,7 @@ class Game {
           : this.currentMatch.signal.id === 'signal_02' ? 440
           : this.currentMatch.signal.id === 'signal_03' ? 660
           : 330;
-        const wobble = Math.sin(now * 0.008) * 15 + trackingAbs * Math.sin(now * 0.05) * 10;
+        const wobble = Math.sin(performance.now() * 0.008) * 15;
         this.audioManager.setSignalTone(baseFreq + wobble, this.smoothedStrength);
       } else {
         this.audioManager.setSignalTone(0, 0);

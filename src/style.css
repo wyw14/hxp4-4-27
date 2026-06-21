@@ -328,3 +328,151 @@ html, body {
 #foundCount {
   color: #6a5a3a;
 }
+
+.vhs-tracking-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 24px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  z-index: 20;
+}
+
+.vhs-tracking-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vhs-timecode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 8px 20px;
+  border: 1px solid rgba(255, 170, 68, 0.3);
+  border-radius: 3px;
+  align-self: center;
+  backdrop-filter: blur(2px);
+}
+
+.timecode-label,
+.timecode-counter {
+  color: #ff8844;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+  text-shadow: 0 0 8px rgba(255, 136, 68, 0.6);
+}
+
+.timecode-value {
+  color: #ffaa44;
+  font-size: 24px;
+  letter-spacing: 4px;
+  font-weight: bold;
+  text-shadow: 
+    0 0 10px rgba(255, 170, 68, 0.8),
+    0 0 20px rgba(255, 136, 68, 0.4);
+  font-family: 'Courier New', monospace;
+}
+
+.vhs-tracking-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 170, 68, 0.3);
+  border-radius: 3px;
+  backdrop-filter: blur(2px);
+}
+
+.tracking-label {
+  color: #ff8844;
+  font-size: 10px;
+  letter-spacing: 4px;
+  font-weight: bold;
+  text-shadow: 0 0 6px rgba(255, 136, 68, 0.6);
+}
+
+.tracking-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.tracking-bar-scale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #ff6633;
+  font-size: 10px;
+}
+
+.scale-mark {
+  color: #aa6633;
+  text-shadow: 0 0 4px rgba(255, 102, 51, 0.4);
+}
+
+.scale-mark.center {
+  color: #ffaa44;
+  text-shadow: 0 0 6px rgba(255, 170, 68, 0.6);
+}
+
+.tracking-bar {
+  flex: 1;
+  height: 10px;
+  background: linear-gradient(to bottom, #0a0604, #1a0e08);
+  border: 1px solid #3a2010;
+  border-radius: 2px;
+  position: relative;
+  cursor: pointer;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.tracking-bar::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 1px;
+  height: 6px;
+  background: #ffaa44;
+  opacity: 0.5;
+  box-shadow: 0 0 4px rgba(255, 170, 68, 0.5);
+}
+
+.tracking-indicator {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 12px;
+  height: 16px;
+  background: linear-gradient(to bottom, #ffcc66, #ff6622);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px rgba(255, 170, 68, 0.8);
+  transition: left 0.05s ease;
+}
+
+.tracking-value {
+  color: #ffaa44;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  min-width: 40px;
+  text-align: center;
+  text-shadow: 0 0 6px rgba(255, 170, 68, 0.6);
+  font-family: 'Courier New', monospace;
+}

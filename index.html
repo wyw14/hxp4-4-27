@@ -18,6 +18,27 @@
           <div class="signal-description"></div>
           <div class="binary-stream"></div>
         </div>
+        <div id="vhsTrackingOverlay" class="vhs-tracking-overlay">
+          <div class="vhs-timecode">
+            <span class="timecode-label">TIME</span>
+            <span id="vhsTimecode" class="timecode-value">00:00:00:00</span>
+            <span class="timecode-counter">CT</span>
+          </div>
+          <div class="vhs-tracking-controls">
+            <div class="tracking-label">TRACKING</div>
+            <div class="tracking-bar-container">
+              <div class="tracking-bar-scale">
+                <span class="scale-mark">◄</span>
+                <span class="scale-mark center">●</span>
+                <span class="scale-mark">►</span>
+              </div>
+              <div id="trackingBar" class="tracking-bar">
+                <div id="trackingIndicator" class="tracking-indicator"></div>
+              </div>
+            </div>
+            <div id="trackingValue" class="tracking-value">0</div>
+          </div>
+        </div>
       </div>
       
       <div class="tv-body">

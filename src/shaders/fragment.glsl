@@ -9,6 +9,8 @@ uniform float u_distortionAmount;
 uniform float u_vhsTint;
 uniform vec3 u_signalColor;
 uniform float u_rainIntensity;
+uniform float u_trackingOffset;
+uniform float u_jitterAmount;
 
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -40,6 +42,27 @@ void main() {
     vec2 uv = v_texCoord;
     vec2 distortedUV = uv;
     
+    float trackingAbs = abs(u_trackingOffset);
+    
+    float jitterX = 0.0;
+    float jitterY = 0.0;
+    if (u_jitterAmount > 0.0) {
+        jitterX = (hash(vec2(u_time * 60.0, floor(uv.y * 240.0))) - 0.5) * 2.0 * u_jitterAmount;
+        jitterY = (hash(vec2(floor(uv.x * 320.0), u_time * 45.0)) - 0.5) * 2.0 * u_jitterAmount;
+    }
+    
+    distortedUV.y += u_trackingOffset * 0.03;
+    distortedUV.x += jitterX * 0.02;
+    distortedUV.y += jitterY * 0.015;
+    
+    float trackingBandShift = 0.0;
+    if (trackingAbs > 0.2) {
+        float bandPos = mod(u_time * 0.3 + u_trackingOffset * 2.0, 1.0);
+        float bandDist = abs(uv.y - bandPos);
+        trackingBandShift = smoothstep(0.08, 0.0, bandDist) * trackingAbs * 0.05;
+        distortedUV.x += trackingBandShift * sin(uv.y * 200.0 + u_time * 10.0);
+    }
+    
     float staticNoise = hash(uv * vec2(640.0, 480.0) + vec2(u_time * 120.0, u_time * 87.0));
     staticNoise += hash(uv * vec2(320.0, 240.0) + vec2(u_time * 60.0, u_time * 43.0)) * 0.5;
     staticNoise *= 0.75;
@@ -47,11 +70,12 @@ void main() {
     float waveOffset = sin(uv.y * 80.0 + u_time * 3.0) * 0.003;
     waveOffset += sin(uv.y * 40.0 + u_time * 1.7) * 0.005;
     waveOffset *= u_distortionAmount;
+    waveOffset += trackingAbs * 0.008 * sin(uv.y * 120.0 + u_time * 5.0);
     distortedUV.x += waveOffset;
     
-    float glitchThreshold = u_distortionAmount * 0.3;
+    float glitchThreshold = u_distortionAmount * 0.3 + trackingAbs * 0.4;
     if (hash(vec2(floor(uv.y * 480.0), u_time * 10.0)) > (1.0 - glitchThreshold)) {
-        distortedUV.x += (hash(vec2(floor(uv.y * 480.0), u_time * 20.0)) - 0.5) * 0.08;
+        distortedUV.x += (hash(vec2(floor(uv.y * 480.0), u_time * 20.0)) - 0.5) * (0.08 + trackingAbs * 0.15);
     }
     
     float scanline = sin(distortedUV.y * 480.0 * 3.14159) * 0.08 + 0.92;
@@ -94,9 +118,24 @@ void main() {
         finalColor *= mix(vec3(1.0), tint, u_vhsTint * 0.35);
     }
     
-    finalColor += (hash(uv * 1000.0 + u_time * 500.0) - 0.5) * 0.02 * u_staticAmount;
+    if (trackingAbs > 0.0) {
+        float trackingNoise = hash(vec2(floor(distortedUV.x * 160.0), floor(distortedUV.y * 120.0)) + u_time * 30.0);
+        finalColor += (trackingNoise - 0.5) * trackingAbs * 0.25;
+        
+        float chromaShift = trackingAbs * 0.004;
+        float rChannel = fbm(distortedUV * vec2(40.0, 30.0) + u_time * 0.3);
+        float bChannel = fbm(distortedUV * vec2(40.0, 30.0) + u_time * 0.3 + 150.0);
+        finalColor.r += (rChannel - 0.5) * chromaShift * 2.0;
+        finalColor.b += (bChannel - 0.5) * chromaShift * 2.0;
+        
+        float brightnessLoss = trackingAbs * 0.15;
+        finalColor *= (1.0 - brightnessLoss);
+    }
     
-    vec3 crtCurve = abs(uv - 0.5);
+    finalColor += (hash(uv * 1000.0 + u_time * 500.0) - 0.5) * 0.02 * u_staticAmount;
+    finalColor += (hash(uv * 500.0 + u_time * 800.0) - 0.5) * 0.03 * trackingAbs;
+    
+    vec2 crtCurve = abs(uv - vec2(0.5));
     float curveMask = smoothstep(0.55, 0.48, max(crtCurve.x, crtCurve.y));
     finalColor *= curveMask;
     

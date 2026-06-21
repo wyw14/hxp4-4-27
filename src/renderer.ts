@@ -8,6 +8,8 @@ export interface RendererUniforms {
   signalColor: [number, number, number];
   rainIntensity: number;
   flash: boolean;
+  trackingOffset: number;
+  jitterAmount: number;
 }
 
 export class CRTRenderer {
@@ -23,6 +25,8 @@ export class CRTRenderer {
     u_vhsTint: WebGLUniformLocation | null;
     u_signalColor: WebGLUniformLocation | null;
     u_rainIntensity: WebGLUniformLocation | null;
+    u_trackingOffset: WebGLUniformLocation | null;
+    u_jitterAmount: WebGLUniformLocation | null;
   };
 
   constructor(canvas: HTMLCanvasElement) {
@@ -54,7 +58,9 @@ export class CRTRenderer {
       u_distortionAmount: gl.getUniformLocation(this.program, 'u_distortionAmount'),
       u_vhsTint: gl.getUniformLocation(this.program, 'u_vhsTint'),
       u_signalColor: gl.getUniformLocation(this.program, 'u_signalColor'),
-      u_rainIntensity: gl.getUniformLocation(this.program, 'u_rainIntensity')
+      u_rainIntensity: gl.getUniformLocation(this.program, 'u_rainIntensity'),
+      u_trackingOffset: gl.getUniformLocation(this.program, 'u_trackingOffset'),
+      u_jitterAmount: gl.getUniformLocation(this.program, 'u_jitterAmount')
     };
 
     this.resize();
@@ -150,6 +156,8 @@ export class CRTRenderer {
     gl.uniform1f(this.uniforms.u_vhsTint, params.vhsTint);
     gl.uniform3fv(this.uniforms.u_signalColor, params.signalColor);
     gl.uniform1f(this.uniforms.u_rainIntensity, params.rainIntensity);
+    gl.uniform1f(this.uniforms.u_trackingOffset, params.trackingOffset);
+    gl.uniform1f(this.uniforms.u_jitterAmount, params.jitterAmount);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
